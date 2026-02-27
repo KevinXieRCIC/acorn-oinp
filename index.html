@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <title>OINP EOI 打分计算器</title>
+<link rel="icon" type="image/png" href="acorn_bc_favicon_pro.png">
+  
+  <style>
+    :root{
+      --bg:#f5f7fb;--bg2:#eef2f7;--text:#1f2937;--mut:#6b7280;--bd:#e5e7eb;--card:#ffffff;
+      --pri:#d92d20;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"PingFang SC","Microsoft YaHei",sans-serif;
+      background:linear-gradient(135deg,var(--bg) 0%, var(--bg2) 100%);color:var(--text);min-height:100vh}
+    .wrap{max-width:980px;margin:0 auto;padding:22px 18px 56px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{height:52px;width:auto;border-radius:14px;border:1px solid #eef2f7;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px 10px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+    .logo img{height:44px;width:auto;object-fit:contain;display:block}
+    h1{margin:0;font-size:18px;font-weight:900;letter-spacing:.2px}
+    .mut{color:var(--mut);font-size:13px;line-height:1.55}
+    .btn{appearance:none;border:1px solid var(--bd);background:#fff;color:var(--text);
+      padding:10px 12px;border-radius:12px;font-weight:800;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.06)}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+    .btn.pri:hover{filter:brightness(1.04)}
+    .grid{display:grid;grid-template-columns:1fr 360px;gap:16px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{background:var(--card);border-radius:18px;border:1px solid #eef2f7;padding:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.08)}
+    .title{font-size:15px;font-weight:900;margin:0 0 10px 0}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:640px){.row{grid-template-columns:1fr}}
+    label{display:block;color:var(--mut);font-size:12px;margin:10px 0 6px}
+    input,select{width:100%;padding:12px 12px;border-radius:12px;border:1px solid var(--bd);
+      background:#fff;color:var(--text);outline:none}
+    input:focus,select:focus{border-color:#cbd5e1;box-shadow:0 0 0 4px rgba(59,130,246,.10)}
+    .hr{height:1px;background:#eef2f7;margin:14px 0}
+    .pill{display:inline-block;border:1px solid #eef2f7;padding:6px 10px;border-radius:999px;font-size:12px;color:var(--mut);background:#fff}
+    .scoreBox{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+    .big{font-size:42px;font-weight:1000;line-height:1}
+    .small{font-size:12px;color:var(--mut);line-height:1.5}
+    .tag{padding:8px 10px;border-radius:999px;font-size:12px;font-weight:900;border:1px solid #eef2f7;background:#fff}
+    .tag.info{background:#e0edff;color:#175cd3;border-color:#dbeafe}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    @media print{
+      body{background:#fff}
+      .btn{display:none !important}
+      .wrap{padding:0}
+      .card{box-shadow:none;border:1px solid #ddd}
+      .logo{box-shadow:none}
+    }
+  </style>
+
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" title="Acorn">
+          <img src="data:image/png;base64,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" alt="Acorn 坚果国际">
+        </div>
+        <div>
+          <h1>OINP EOI 打分计算器</h1>
+          <div class="mut"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="resetBtn">清空重算</button>
+        <button class="btn pri" id="printBtn">导出PDF</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="title">1) 选择 Stream</div>
+        <div class="row">
+          <div>
+            <label>OINP Stream</label>
+            <select id="stream">
+              <option value="fw">Employer Job Offer: Foreign Worker</option>
+              <option value="is">Employer Job Offer: International Student</option>
+            </select>
+          </div>
+          <div>
+            <label>客户姓名</label>
+            <input id="c_name" placeholder="例如：张三"/>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>邮箱/微信</label>
+            <input id="c_contact" placeholder="例如：xxx@email.com / 647-xxx-xxxx"/>
+          </div>
+          <div>
+            <label>备注</label>
+            <input id="c_note" placeholder="例如：目标 NOC / 目前工签情况"/>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="title">2) Employment / Labour Market Factors</div>
+
+        <div class="row">
+          <div>
+            <label>Job offer: NOC TEER category</label>
+            <select id="teer">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">TEER 0 or 1（10）</option>
+              <option value="8">TEER 2 or 3（8）</option>
+              <option value="0">TEER 4（0）</option>
+              <option value="0">TEER 5（0）</option>
+            </select>
+          </div>
+          <div>
+            <label>Job offer: NOC broad occupational category</label>
+            <select id="broad">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">Category 0, 2, 3（10）</option>
+              <option value="7">Category 7（7）</option>
+              <option value="5">Category 1, 9（5）</option>
+              <option value="4">Category 4, 8（4）</option>
+              <option value="3">Category 5, 6（3）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Job offer: wage</label>
+            <select id="wage">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">$40/hr or higher（10）</option>
+              <option value="8">$35–$39.99/hr（8）</option>
+              <option value="7">$30–$34.99/hr（7）</option>
+              <option value="6">$25–$29.99/hr（6）</option>
+              <option value="5">$20–$24.99/hr（5）</option>
+              <option value="0">Less than $20/hr（0）</option>
+            </select>
+          </div>
+          <div>
+            <label id="permitLabel">Work permit status</label>
+            <select id="permit">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">With valid permit（10）</option>
+              <option value="0">Without valid permit（0）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label>Job tenure with job offer employer</label>
+            <select id="tenure">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="3">6 months or more（3）</option>
+              <option value="0">Less than 6 months / not working（0）</option>
+            </select>
+          </div>
+          <div>
+            <label id="earnLabel">Canadian work experience: earnings history</label>
+            <select id="earn">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="3">$40k or more earnings in a year（3）</option>
+              <option value="0">Less than $40k（0）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="title">3) Language</div>
+
+        <div class="row">
+          <div>
+            <label>Official language ability (CLB)</label>
+            <select id="clb">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">CLB 9+（10）</option>
+              <option value="6">CLB 8（6）</option>
+              <option value="4">CLB 7（4）</option>
+              <option value="0">CLB 6 or lower（0）</option>
+            </select>
+          </div>
+          <div>
+            <label>Knowledge of official languages</label>
+            <select id="langs">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">2 Official Languages（10）</option>
+              <option value="5">1 Official Language（5）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="title">4) Regionalization</div>
+
+        <div class="row">
+          <div>
+            <label>Location of job offer</label>
+            <select id="region_job">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">Northern Ontario（10）</option>
+              <option value="8">Outside GTA (except Northern)（8）</option>
+              <option value="3">Inside GTA (except Toronto)（3）</option>
+              <option value="0">Toronto（0）</option>
+            </select>
+          </div>
+          <div id="studyRegionWrap" style="display:none">
+            <label>Location of study (in-person)</label>
+            <select id="region_study">
+              <option value="0">请选择 / Not selected（0）</option>
+              <option value="10">Northern Ontario（10）</option>
+              <option value="8">Outside GTA (except Northern)（8）</option>
+              <option value="3">Inside GTA (except Toronto)（3）</option>
+              <option value="0">Toronto（0）</option>
+              <option value="0">Completed without in-person classes（0）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="eduBlock" style="display:none">
+          <div class="hr"></div>
+          <div class="title">5) Education (International Student stream only)</div>
+
+          <div class="row">
+            <div>
+              <label>Highest level of education</label>
+              <select id="edu_level">
+                <option value="0">请选择 / Not selected（0）</option>
+                <option value="10">PhD（10）</option>
+                <option value="8">Masters（8）</option>
+                <option value="6">Bachelors or equivalent（6）</option>
+                <option value="6">Graduate diploma/certificate（6）</option>
+                <option value="5">Undergraduate diploma/certificate（5）</option>
+                <option value="5">Apprenticeship/trades certificate/diploma（5）</option>
+                <option value="0">Less than college/trade certificate（0）</option>
+              </select>
+            </div>
+            <div>
+              <label>Field of study</label>
+              <select id="edu_field">
+                <option value="0">请选择 / Not selected（0）</option>
+                <option value="12">STEM/Health & Trades（12）</option>
+                <option value="6">Business/Admin & Services & Social/Legal/Education（6）</option>
+                <option value="0">BHASE / n.e.c（0）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div>
+              <label>Canadian education experience</label>
+              <select id="edu_can">
+                <option value="0">请选择 / Not selected（0）</option>
+                <option value="10">More than one Canadian credential（10）</option>
+                <option value="5">One Canadian credential（5）</option>
+              </select>
+            </div>
+            <div>
+              <label class="mut">说明</label>
+              <div class="mut">教育相关分数仅适用于 International Student stream。</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="card">
+        <div class="title">总分</div>
+        <div class="scoreBox">
+          <div>
+            <div class="big" id="total">0</div>
+            <div class="small">OINP EOI 总分（非 IRCC CRS）</div>
+          </div>
+          <div>
+            <div class="tag info" id="streamTag">Foreign Worker</div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+        <div class="title">分项明细</div>
+        <div class="small" id="breakdown">—</div>
+
+        </div>
+
+      </div>
+    </div>
+    </div>
+  </div>
+
+<script>
+  const $ = (id)=>document.getElementById(id);
+
+  const fieldsAll = [
+    'stream','teer','broad','wage','permit','tenure','earn','clb','langs','region_job',
+    'region_study','edu_level','edu_field','edu_can','c_name','c_contact','c_note'
+  ];
+
+  function val(id){
+    const el = $(id);
+    if(!el) return 0;
+    if(el.tagName === 'INPUT') return 0;
+    return parseInt(el.value || '0', 10) || 0;
+  }
+
+  function setStreamUI(){
+    const s = $('stream').value;
+    const isStudent = (s === 'is');
+    $('eduBlock').style.display = isStudent ? 'block' : 'none';
+    $('studyRegionWrap').style.display = isStudent ? 'block' : 'none';
+    $('streamTag').textContent = isStudent ? 'International Student' : 'Foreign Worker';
+
+    $('permitLabel').textContent = isStudent ? 'Work or study permit status' : 'Work permit status';
+    $('earnLabel').textContent = isStudent ? 'Earnings history' : 'Canadian work experience: earnings history';
+  }
+
+  function calc(){
+    const isStudent = ($('stream').value === 'is');
+
+    const parts = [];
+    const add = (name, pts)=>{ parts.push(name + ': ' + pts); return pts; };
+
+    let total = 0;
+    total += add('TEER', val('teer'));
+    total += add('Broad category', val('broad'));
+    total += add('Wage', val('wage'));
+    total += add('Permit', val('permit'));
+    total += add('Job tenure', val('tenure'));
+    total += add('Earnings', val('earn'));
+    total += add('CLB', val('clb'));
+    total += add('2 languages', val('langs'));
+    total += add('Job location', val('region_job'));
+
+    if(isStudent){
+      total += add('Study location', val('region_study'));
+      total += add('Education level', val('edu_level'));
+      total += add('Field of study', val('edu_field'));
+      total += add('Canadian education', val('edu_can'));
+    }
+
+    $('total').textContent = String(total);
+    $('breakdown').textContent = parts.join('  |  ');
+  }
+
+  function resetAll(){
+    $('stream').value = 'fw';
+    document.querySelectorAll('select').forEach(sel=>{
+      if(sel.id === 'stream') return;
+      sel.value = '0';
+    });
+    ['c_name','c_contact','c_note'].forEach(id=>{ const el=$(id); if(el) el.value=''; });
+    setStreamUI();
+    calc();
+  }
+
+  fieldsAll.forEach(id=>{
+    const el = $(id);
+    if(!el) return;
+    el.addEventListener('change', ()=>{ if(id==='stream') setStreamUI(); calc(); });
+    el.addEventListener('input', ()=>{ if(id==='stream') setStreamUI(); calc(); });
+  });
+
+  $('resetBtn').addEventListener('click', resetAll);
+  $('printBtn').addEventListener('click', ()=>window.print());
+
+  setStreamUI();
+  calc();
+</script>
+</body>
+</html>
